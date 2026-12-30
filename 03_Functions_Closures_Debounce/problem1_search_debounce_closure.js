@@ -31,7 +31,7 @@ function createDebounce(callback, delay) {
   // এই timerId ভ্যারিয়েবলটি Closure-এর মাধ্যমে সংরক্ষিত থাকবে
   let timerId;
 
-  return function (...args) {
+  return function (...args) {// args = সব arguments এক অ্যারেতে
     // ইউজার আবার টাইপ করলে আগের অপেক্ষমাণ টাইমারটি বাতিল করে দাও
     clearTimeout(timerId);
 
@@ -56,3 +56,103 @@ handleSearchInput("r");
 handleSearchInput("re");
 handleSearchInput("rea");
 handleSearchInput("react"); // শুধুমাত্র এই শেষেরটির জন্য ৫০০ms পর ১ বার API কল হবে!
+/*
+মূল কথা
+
+প্রতি অক্ষরে আগের টাইমার বাতিল হয়, তাই শুধু শেষ টাইমারটি চলে।
+
+Execution Order
+
+
+ধাপ ১: ফাংশন মেমোরিতে রাখা
+JS createDebounce আর fetchSearchResults কে চিনে রাখে। কোনোটিই এখনো চলে না।
+
+
+ধাপ ২: createDebounce কল
+
+const handleSearchInput = createDebounce(fetchSearchResults, 500);
+
+
+-callback = fetchSearchResults, delay = 500
+-let timerId; এর মান এখন undefined
+-ভেতরের ফাংশনটি setTimerout () return হয়ে handleSearchInput এ জমা হয়
+
+createDebounce শেষ হলেও ভেতরের ফাংশন timerId, callback, delay মনে রাখে। এটাই Closure।
+
+ধাপ ৩: প্রথম লগ
+ইউজার টাইপ শুরু করল... প্রিন্ট হয়।
+
+ধাপ ৪: চারটি কল, পরপর সঙ্গে সঙ্গে
+
+প্রতিবার দুটি কাজ: clearTimeout(timerId), তারপর নতুন setTimeout। (নিচের T1, T2 হলো টাইমার ID বোঝানোর নাম।)
+
+কল	        args	        বাতিল হয়	          নতুন timerId
+("r")	       ["r"]	        কিছু না	                    T1
+("re")	     ["re"]	        T1	                       T2
+("rea")	     ["rea"]	      T2	                       T3
+("react")	   ["react"]	    T3	                       T4 (বেঁচে থাকে)
+
+
+
+ধাপ ৫: প্রায় ৫০০ms পর
+
+T4 শেষ → callback("react") → fetchSearchResults("react")
+
+শেষ setTimeout-এর ভেতরের arrow function চলে → callback(...args) → fetchSearchResults("react")।
+
+
+এখন প্রশ্ন হলো ঃ 
+callback(...args) টু fetchSearchResults("react")
+এদের মধ্যে কানেকশন টা কোথায় স্টাব্লিস্ট হয়েছিলো ?
+
+const handleSearchInput = createDebounce(fetchSearchResults, 500);
+
+
+এখানে createDebounce কল হওয়ার সময়:
+-callback প্যারামিটারে fetchSearchResults ফাংশনটাই ঢুকেছে।
+-delay = 500।
+
+এখন createDebounce-এর ভেতরের ফাংশনটি closure হিসেবে callback (মানে fetchSearchResults) এবং delay মনে রেখেছে। এই "মনে রাখা"-ই হলো কানেকশন।
+
+
+
+
+
+
+Output
+ইউজার টাইপ শুরু করল...
+🌐 Django API কল হচ্ছে এই কিওয়ার্ড দিয়ে: "react"
+
+
+
+...args এর কাজ
+
+function (...args)   // সব ইনপুট একটি array তে জমা করে: ["react"]
+callback(...args)    // array খুলে আবার পাঠায়: "react"
+
+
+মনে রাখার সূত্র
+Closure timerId মনে রাখে
+clearTimeout আগের কাজ বাতিল করে
+setTimeout নতুন করে অপেক্ষা শুরু করে
+
+বাস্তবে ইউজার যদি দুই অক্ষরের মাঝে ৫০০ms এর বেশি থামে, তাহলে তখনও একটি API কল যাবে।
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+*/
