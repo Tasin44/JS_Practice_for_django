@@ -58,3 +58,5 @@ function sortOrdersByHighestAmount(orderList) {
 console.log("Order Status Summary:", countOrderStatuses(orders));
 console.log("Top Orders (High to Low):", sortOrdersByHighestAmount(orders));
 console.log("Original First Order Still Intact:", orders[0].orderId); // ORD-01 ই থাকবে
+
+
