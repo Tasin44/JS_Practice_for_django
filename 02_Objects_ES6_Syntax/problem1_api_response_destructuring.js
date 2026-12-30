@@ -67,9 +67,7 @@ function normalizeUserData(apiUser) {
   let avatarUrl = "https://via.placeholder.com/150"; // ডিফল্ট অ্যাভাটার
 
   if (rawAvatar) {
-    avatarUrl = rawAvatar.startsWith("http")
-      ? rawAvatar
-      : `${BASE_BACKEND_URL}${rawAvatar}`;
+    avatarUrl = rawAvatar.startsWith("http") ? rawAvatar : `${BASE_BACKEND_URL}${rawAvatar}`;
   }
 
   return {
@@ -82,3 +80,26 @@ function normalizeUserData(apiUser) {
 
 console.log("User 1 (Complete Profile):", normalizeUserData(djangoUserResponse1));
 console.log("User 2 (Null Profile - No Crash!):", normalizeUserData(djangoUserResponse2));
+
+
+
+
+/**
+ * why not reward_points like 
+  const points =apiUser?. reward_points ?? "No Points";
+
+ কারণ আগেই Destructuring করে reward_points বের করে নেওয়া হয়েছে:
+const { reward_points } = apiUser;
+
+
+তাই সরাসরি ব্যবহার করা যাচ্ছে:
+const points = reward_points ?? "No Points";
+
+
+তবে চাইলে এভাবেও লিখতে পারো:
+const points = apiUser?.reward_points ?? "No Points";
+
+
+দুটোই ঠিক। শুধু প্রথমটিতে Destructuring করা variable ব্যবহার করা হয়েছে।
+
+*/
