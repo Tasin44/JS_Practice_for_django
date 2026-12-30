@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Problem 1: DOM, Form Submit & Event Delegation</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 650px; margin: 30px auto; padding: 0 16px; background: #f8fafc; color: #1e293b; }
+    .card { background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px; }
+    .question-box { background: #eff6ff; border-left: 4px solid #2563eb; padding: 12px 16px; margin-bottom: 20px; font-size: 14px; line-height: 1.6; }
+    form { display: flex; gap: 10px; margin-bottom: 16px; }
+    input { flex: 1; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 15px; }
+    button { padding: 10px 16px; border: none; border-radius: 6px; background: #2563eb; color: white; cursor: pointer; font-weight: 600; }
+    button:hover { background: #1d4ed8; }
+    ul { list-style: none; padding: 0; margin: 0; }
+    li { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-bottom: 1px solid #e2e8f0; }
+    li.completed span { text-decoration: line-through; color: #94a3b8; }
+    .btn-group { display: flex; gap: 6px; }
+    .toggle-btn { background: #10b981; font-size: 13px; padding: 6px 10px; }
+    .delete-btn { background: #ef4444; font-size: 13px; padding: 6px 10px; }
+    .error-msg { color: #dc2626; font-size: 13px; margin-bottom: 10px; display: none; }
+  </style>
+</head>
+<body>
+
+  <!--
+  ============================================================================
+  টপিক: Browser DOM, Event Listeners (submit, input, click) ও Event Bubbling/Delegation
+  ============================================================================
+  📌 ১. প্রবলেম কোশ্চেন:
+  Django টেমপ্লেটে যখন আমরা জাভাস্ক্রিপ্ট দিয়ে ডায়নামিকভাবে নতুন কোনো লিস্ট আইটেম (যেমন কমেন্ট বা টাস্ক)
+  পেজে যোগ করি, তখন নতুন আইটেমের "Delete" বা "Done" বাটনে আলাদা করে onclick লাগানো ঝামেলার।
+
+  তোমার কাজ:
+  ১) ফর্ম সাবমিট করলে পেজ রিলোড বন্ধ করো (event.preventDefault()) এবং খালি ইনপুট ভ্যালিডেট করো।
+  ২) নতুন টাস্ক লিস্টে যোগ করো।
+  ৩) প্রতিটি বাটনে আলাদা লিসেনার না লাগিয়ে শুধুমাত্র প্যারেন্ট `<ul>` এ একটি ক্লিক লিসেনার লাগাও
+     (Event Bubbling / Delegation ব্যবহার করে) যাতে নতুন-পুরোনো সব আইটেমের Done ও Delete কাজ করে!
+
+  💡 ২. সলিউশন কিভাবে করব?
+  - ফর্মে `submit` ইভেন্ট ধরে `e.preventDefault()` দেব।
+  - প্যারেন্ট `<ul id="taskList">` এ একটি `click` লিসেনার দেব। ক্লিক হলে `e.target` চেক করব সেটি
+    `.delete-btn` নাকি `.toggle-btn`, তারপর `.closest("li")` দিয়ে সেই নির্দিষ্ট লাইনটি আপডেট বা রিমুভ করব!
+  ============================================================================
+  -->
+
+  <div class="question-box">
+    <strong>প্র্যাকটিস ১ (ব্রাউজারে ওপেন করে টেস্ট করো):</strong><br/>
+    ফর্ম সাবমিট, ইনপুট ভ্যালিডেশন এবং <strong>Event Bubbling (Delegation)</strong> দিয়ে ডায়নামিক লিস্ট কন্ট্রোল। কোড দেখতে ফাইলটি VS Code-এ ওপেন করো।
+  </div>
+
+  <div class="card">
+    <h3>প্রজেক্ট টাস্ক ম্যানেজার</h3>
+    <form id="taskForm">
+      <input type="text" id="taskInput" placeholder="নতুন কাজ লিখুন (যেমন: Fix Django API CORS)..." />
+      <button type="submit">যোগ করুন</button>
+    </form>
+    <div id="errorMsg" class="error-msg">অনুগ্রহ করে কমপক্ষে ৩ অক্ষরের একটি টাস্ক লিখুন!</div>
+
+    <ul id="taskList">
+      <li data-id="1">
+        <span>Django Serializer তৈরি করা</span>
+        <div class="btn-group">
+          <button class="toggle-btn" type="button">Done</button>
+          <button class="delete-btn" type="button">Delete</button>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <script>
+    // ============================================================================
+    // ✅ ৩. সলিউশন উইথ কমেন্ট (Solution with Comments):
+    // ============================================================================
+
+    const taskForm = document.getElementById("taskForm");
+    const taskInput = document.getElementById("taskInput");
+    const taskList = document.getElementById("taskList");
+    const errorMsg = document.getElementById("errorMsg");
+
+    // ১. ইউজার টাইপ শুরু করলেই এরর মেসেজ লুকিয়ে ফেলা (input/onChange ইভেন্ট)
+    taskInput.addEventListener("input", () => {
+      if (taskInput.value.trim().length >= 3) {
+        errorMsg.style.display = "none";
+      }
+    });
+
+    // ২. ফর্ম সাবমিট হ্যান্ডেল করা
+    taskForm.addEventListener("submit", (event) => {
+      // ফর্ম সাবমিটে ব্রাউজারের ডিফল্ট পেজ রিলোড বন্ধ করা
+      event.preventDefault();
+
+      const text = taskInput.value.trim();
+
+      // সাধারণ ভ্যালিডেশন চেক
+      if (text.length < 3) {
+        errorMsg.style.display = "block";
+        return;
+      }
+
+      // নতুন <li> তৈরি করে লিস্টে যুক্ত করা
+      const li = document.createElement("li");
+      li.dataset.id = Date.now(); // ইউনিক আইডি
+      li.innerHTML = `
+        <span></span>
+        <div class="btn-group">
+          <button class="toggle-btn" type="button">Done</button>
+          <button class="delete-btn" type="button">Delete</button>
+        </div>
+      `;
+      // XSS সিকিউরিটির জন্য ইউজারের টেক্সট সবসময় textContent দিয়ে বসানো ভালো অভ্যাস
+      li.querySelector("span").textContent = text;
+
+      taskList.appendChild(li);
+      taskInput.value = ""; // ইনপুট বক্স খালি করা
+      taskInput.focus();
+    });
+
+    // ৩. Event Bubbling & Delegation: প্যারেন্ট <ul>-এ মাত্র ১টি ইভেন্ট লিসেনার!
+    taskList.addEventListener("click", (event) => {
+      const clickedElement = event.target;
+      // যে বাটনে ক্লিক হয়েছে তার প্যারেন্ট <li> খুঁজে বের করা
+      const parentLi = clickedElement.closest("li");
+      if (!parentLi) return;
+
+      // যদি Done বাটনে ক্লিক হয়
+      if (clickedElement.classList.contains("toggle-btn")) {
+        parentLi.classList.toggle("completed");
+      }
+
+      // যদি Delete বাটনে ক্লিক হয়
+      if (clickedElement.classList.contains("delete-btn")) {
+        parentLi.remove();
+      }
+    });
+  </script>
+</body>
+</html>
