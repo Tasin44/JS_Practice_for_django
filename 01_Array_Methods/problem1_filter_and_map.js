@@ -61,3 +61,91 @@ function formatAvailableProducts(products) {
 // ফাংশন কল করে রেজাল্ট চেক করা
 const uiReadyProducts = formatAvailableProducts(apiProducts);
 console.log("UI Ready Products:", uiReadyProducts);
+
+/*
+-----------------------------------------Question: 
+
+.filter((product) => product.inStock === true)
+
+WHEN i'M using that line , isn't is should I write like apiProducts.filter, তাহলে এরে.filter কেনো লিখলাম না? 
+
+
+Answer: 
+
+এখানে মূল বিষয় হলো Function Parameter।
+
+তোমার কোডটি দেখো:
+function formatAvailableProducts(products) {
+  return products
+    .filter((product) => product.inStock === true);
+}
+
+
+যখন তুমি Function Call করছ:
+formatAvailableProducts(apiProducts);
+
+
+তখন যা হচ্ছে:
+
+Step 1: apiProducts Array-টি products Parameter-এর মধ্যে চলে যাচ্ছে।
+
+অর্থাৎ:
+
+products = apiProducts;
+
+
+Step 2: তাই Function-এর ভিতরে products এবং apiProducts একই Array-কে নির্দেশ করছে।
+
+সেজন্য লিখছি:
+
+products.filter(...)
+apiProducts.filter(...) লিখতে হচ্ছে না।
+
+তাহলে দুটো কি একই?
+
+হ্যাঁ, এই ক্ষেত্রে দুটোই কাজ করবে:
+apiProducts.filter(...)
+products.filter(...)
+
+কিন্তু Function-এর ভিতরে products ব্যবহার করাই ভালো, কারণ Function-টি যেকোনো Array গ্রহণ করতে পারবে।
+
+
+
+
+
+-------------------------------------Question: 
+
+return products শুরুতে কেন লিখেছি?
+
+কারণ আমরা Method Chaining ব্যবহার করছি।
+return products
+  .filter(...)
+  .map(...);
+
+
+এখানে কাজের ধাপ:
+1. প্রথমে products Array নেওয়া হচ্ছে।
+2. তার ওপর .filter() চালানো হচ্ছে।
+3. Filter-এর Result-এর ওপর .map() চালানো হচ্ছে।
+4. সবশেষে Final Result Return হচ্ছে।
+
+
+function formatAvailableProducts(products) {
+
+  const filteredProducts = products.filter(
+    product => product.inStock === true
+  );
+
+  const formattedProducts = filteredProducts.map(product => {
+    return {
+      id: product.id,
+      title: product.name,
+      finalPrice: product.price - product.discount,
+      tagText: product.tags.join(", ")
+    };
+  });
+
+  return formattedProducts;
+}
+
+*/
