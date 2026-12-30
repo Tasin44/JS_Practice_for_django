@@ -148,4 +148,33 @@ function formatAvailableProducts(products) {
   return formattedProducts;
 }
 
+
+
+----------------------------------------------Question 
+map() কেন ব্যবহার করছি?
+ধরো, API থেকে একটি Product এসেছে:
+{
+  id: 101,
+  name: "Wireless Mouse",
+  price: 1200,
+  discount: 200,
+  inStock: true,
+  tags: ["electronics", "accessories"]
+}
+
+
+আমরা এটাকে পরিবর্তন করে নতুন Format বানাচ্ছি:
+{
+  id: 101,
+  title: "Wireless Mouse",
+  finalPrice: 1000,
+  tagText: "electronics, accessories"
+}
+
+
+এখানে map() প্রতিটি পুরোনো Object থেকে নতুন Object তৈরি করছে।
+
+
+
+
 */

@@ -53,7 +53,7 @@ function getCheckoutSummary(cart) {
     }
 
     return total + price * quantity;
-  }, 0); // প্রাথমিক মান 0 দেওয়া খুব জরুরি!
+  }, 0); // Here 0 is initial value of reduce() function, which indicated total = 0
 
   // ফ্রি ডেলিভারি থাকলে ডেলিভারি চার্জ ০, নাহলে ৬০ টাকা
   const deliveryCharge = hasFreeDelivery ? 0 : 60;
@@ -67,3 +67,4 @@ function getCheckoutSummary(cart) {
 }
 
 console.log("Checkout Summary:", getCheckoutSummary(cartItems));
+
