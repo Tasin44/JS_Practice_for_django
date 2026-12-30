@@ -85,6 +85,7 @@ console.log("User 2 (Null Profile - No Crash!):", normalizeUserData(djangoUserRe
 
 
 /**
+ * ----------------------Question:
  * why not reward_points like 
   const points =apiUser?. reward_points ?? "No Points";
 
@@ -102,4 +103,22 @@ const points = apiUser?.reward_points ?? "No Points";
 
 দুটোই ঠিক। শুধু প্রথমটিতে Destructuring করা variable ব্যবহার করা হয়েছে।
 
+
+
+
+------------------------Question: 
+const city = apiUser?.profile?.address?.city ?? "Dhaka";
+
+
+এই লাইনটা ধাপে ধাপে:
+
+    apiUser?.profile → profile আছে? থাকলে ভেতরে যাও, না থাকলে (null) → undefined (crash নয়)।
+
+    ?.address → address আছে? থাকলে যাও, না থাকলে → undefined।
+
+    ?.city → city আছে? থাকলে তার মান, না থাকলে → undefined।
+
+    ?? "Dhaka" → ফলাফল null বা undefined হলে → "Dhaka" বসাও; নাহলে আসল মান।
+
+সংক্ষেপে: ?. = "থাকলে ঢোকো, না থাকলে crash কোরো না"; ?? = "শূন্য/খালি হলে ডিফল্ট দাও"। তাই প্রোফাইল/ঠিকানা না থাকলেও কোড ভেঙে পড়ে না, "Dhaka" রিটার্ন করে।
 */
