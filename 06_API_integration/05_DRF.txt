@@ -1,0 +1,13 @@
+Authentication Token (JWT)
+Django REST Framework-এ SimpleJWT ব্যবহার করলে অনেক API-তে token পাঠাতে হবে।
+
+তখন headers হবে:
+headers: {
+    "Content-Type": "application/json",
+    "Authorization": `Bearer ${accessToken}`
+}
+
+
+এখানে accessToken হলো তোমার পাওয়া JWT access token।
+
+GET API-তেও authentication লাগলে একইভাবে headers পাঠাবে।

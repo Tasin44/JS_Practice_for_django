@@ -1,0 +1,132 @@
+//
+
+আচ্ছা যদি  await code porer line e jawa atkay, to eta ki program slow kore dey na, mane response asa obdi wait koracche je
+
+Ans: 
+await পুরো program-কে slow বা block করে না। এটি শুধু ওই async function-এর পরবর্তী লাইনগুলোকে অপেক্ষা করায়।
+
+চলো সহজ উদাহরণ দিয়ে বুঝি।
+১. await ছাড়া কী হয়?
+async function getProfile() {
+
+    const response = fetch("/api/profiles/26/");
+
+    console.log("Hello");
+
+    console.log(response);
+}
+
+getProfile();
+
+
+এখানে output এমন হতে পারে:
+Hello
+Promise { <pending> }
+
+
+কেন?
+
+কারণ fetch() API থেকে response আসার আগেই Promise return করে দিয়েছে।
+
+অর্থাৎ JavaScript পরের লাইনে চলে গেছে।
+২. await ব্যবহার করলে কী হয়?
+async function getProfile() {
+
+    const response = await fetch("/api/profiles/26/");
+
+    console.log("Hello");
+
+    console.log(response);
+}
+
+getProfile();
+
+
+এবার কী হবে?
+1. fetch() API request পাঠাবে।
+2. await ওই function-এর execution pause করবে।
+3. Browser অন্য কাজ করতে পারবে।
+4. API response আসলে function আবার continue করবে।
+5. console.log("Hello") execute হবে।
+৩. তাহলে কি পুরো JavaScript থেমে থাকে?
+একদমই না!
+
+ধরো তোমার HTML-এ একটি button আছে:
+<button onclick="getProfile()">Get Profile</button>
+
+<button onclick="sayHello()">Say Hello</button>
+
+
+JavaScript:
+async function getProfile() {
+
+    console.log("API calling...");
+
+    const response = await fetch("/api/profiles/26/");
+
+    const data = await response.json();
+
+    console.log(data);
+}
+
+function sayHello() {
+
+    console.log("Hello!");
+}
+
+
+এখন ধরো:
+- তুমি Get Profile click করলে।
+- API response আসতে ৫ সেকেন্ড লাগছে।
+- এই ৫ সেকেন্ডের মধ্যে তুমি Say Hello click করলে।
+তাহলে কী হবে?
+Execution timeline
+1. 0 sec — Get Profile click
+   Executed
+   API calling...
+2. 0 sec — await
+   Waiting
+   শুধু getProfile() function pause।
+3. 1 sec — Say Hello click
+   Executed
+   Hello!
+4. 5 sec — API response
+   Resumed
+   Profile data console-এ দেখাবে।
+
+দেখলে? API response-এর জন্য অপেক্ষা করলেও অন্য JavaScript কাজ করতে পারছে।
+৪. তাহলে await কীভাবে কাজ করে?
+সহজভাবে মনে রাখো:
+বিষয়	কী হয়
+fetch()	Request পাঠিয়ে Promise দেয়
+await	ওই async function-কে pause করে
+Browser	অন্য কাজ চালিয়ে যায়
+Response এলে	async function আবার continue করে
+একটা গুরুত্বপূর্ণ বিষয়: await দিয়ে JavaScript thread block হয় না। Browser-এর event loop অন্য কাজ চালাতে পারে।
+৫. ছোট্ট একটা experiment করো
+নিজে browser console-এ এই কোড চালাও:
+async function test() {
+
+    console.log("1. Start");
+
+    await new Promise(resolve => setTimeout(resolve, 5000));
+
+    console.log("2. After 5 seconds");
+}
+
+test();
+
+console.log("3. Outside function");
+
+
+Output:
+1. Start
+3. Outside function
+2. After 5 seconds
+
+
+এখানে test() function ৫ সেকেন্ড অপেক্ষা করছে, কিন্তু বাইরের JavaScript execution বন্ধ হচ্ছে না।
+
+মনে রাখার মতো একটি লাইন:
+
+await পুরো JavaScript program-কে থামায় না, শুধু যে async function-এর মধ্যে আছে, সেই function-এর execution সাময়িক pause করে।

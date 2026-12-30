@@ -1,0 +1,50 @@
+সব API-এর একটি Common Structure
+এবার একটা গুরুত্বপূর্ণ জিনিস শেখো।
+
+প্রতিবার API call করার সময় একই structure ব্যবহার করতে পারো:
+
+
+
+
+
+async function callAPI() {
+
+    try {
+
+        const response = await fetch("API_URL", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                name: "Tasin"
+            })
+
+        });
+
+        if (!response.ok) {
+            throw new Error(`Error: ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        console.log(data);
+
+    } catch (error) {
+
+        console.log(error.message);
+
+    }
+}
+
+
+
+
+শুধু তিনটি জিনিস পরিবর্তন করলেই বিভিন্ন API integrate করতে পারবে:
+1. API URL
+2. HTTP Method
+3. Request Body (যদি প্রয়োজন হয়)
+GET এবং DELETE-এ সাধারণত body লাগে না।
